@@ -24,6 +24,8 @@ Public functions
    * Tally_Num - ikind: The starting tally number for the tallies of interest in the MCTAL file
    * debug     - logical: debug output flag
    * Results   - logical: .true. if sucessful, .false. if not
+- get_Number_Genders ()
+   * Results - ikind: The number of genders
 - get_Max_Organs ()
    * Results - ikind: The maximum number of organs
 - get_GyE_Organ ( indx )
@@ -122,6 +124,7 @@ Public functions
    * energy   - ikind: index of energy wanted
    * particle - ikind: index of particle wanted
    * Results - rkind: standard deviation organ dose value for an energy and particle
+
 - get_W_D_Organ_Mean ()
 - get_W_D_Organ_Mean ()
 - get_W_D_Organ_STD ()
