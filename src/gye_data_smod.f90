@@ -10,7 +10,22 @@ Contains
 !
   Module Procedure Generate_Data
 !
-! If energies check
+     Use coeff_data_mod
+     Use mcnp_data_mod
+!
+     Type ( Coeff_Data ) :: CD
+     Type ( MCNP_Data )  :: MD
+!
+! Set the success flag to false
+!
+     Success = .false.
+!
+! Get the Coefficient and MCNP data
+!
+     Call CD%Get_Coeff_Data ( DIR, debug )
+     Call MD%Get_MCNP_Data ( FILE, CD, Tally_Num, debug )
+!
+! Energies check
 !
      If ( GD%Check_Energy ( CD, MD ) ) Then
 !
@@ -66,6 +81,10 @@ Contains
         Error Stop "Abort Program at Generate_GyE_Data"
 !
      End If
+!
+! Set the success flag to true
+!
+     Success = .true.
 !
    End Procedure Generate_Data
 !

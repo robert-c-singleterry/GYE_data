@@ -112,12 +112,14 @@ Module gye_data_mod
 ! Generate the GYE values
 !****************************************************************************************************
 !
-     Module Subroutine Generate_Data ( GD, CD, MD )
+     Module Function Generate_Data ( GD, DIR, FILE, Tally_Num, debug ) Result ( Success )
        Implicit None
        Class ( GyE_Data ),  Intent(inout) :: GD
-       Type ( Coeff_Data ), Intent(in)    :: CD
-       Type ( MCNP_Data ),  Intent(inout) :: MD
-     End Subroutine Generate_Data
+       Character(LEN=*),    Intent(in)    :: DIR, FILE
+       Integer(KIND=ikind), Intent(in)    :: Tally_Num
+       Logical,             Intent(in)    :: debug
+       Logical                            :: Success
+     End Function Generate_Data
 !
 !****************************************************************************************************
 ! Processes to get GYE

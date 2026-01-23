@@ -1,6 +1,6 @@
 # Description
 
-This project reads the MCNP6 flux data (mctal file format in flux = particles/cm^2/MeV) and the Sato Coefficients for dose (pGy/flux) with a mean and standard deviation value for each energy, particle, organ, and gender. The gray-equivalents (pGyE = dose times weight) are calculated for BFO, Skin, Lens, and Heart.  Then the CNS dose for all particles and the CNS dose for particle greater than a Z of 10 are calculated (pGy).  Weights to convert from dose (pGy) to gray-equivalent (pGyE) are
+This project reads the MCNP6 flux data (mctal file format in flux = particles/cm^2/MeV) and the Sato Coefficients for dose (pGy/flux) with a mean and standard deviation value for each energy, particle, organ, and gender. The gray-equivalents (pGyE = dose times weight) are calculated for BFO, Skin, Lens, and Heart.  Then the CNS dose for all particles and the CNS dose for particles greater than a Z of 10 are calculated (pGy).  Weights to convert from dose (pGy) to gray-equivalent (pGyE) are from NCRP-132:
 
 
 | Particle | Energy (low MeV) | Energy (high MeV) | Weight |
@@ -18,6 +18,12 @@ Objects created
 - GyE_Data
 
 Public functions
+- Generate_Data ( DIR, FILE, Tally_Num, debug )
+   * DIR       - char(len=*): the directory where the sato coefficient data exists
+   * FILE      - char(len=*): the MCTAL file name
+   * Tally_Num - ikind: The starting tally number for the tallies of interest in the MCTAL file
+   * debug     - logical: debug output flag
+   * Results   - logical: .true. if sucessful, .false. if not
 - get_Max_Organs ()
    * Results - ikind: The maximum number of organs
 - get_GyE_Organ ( indx )
@@ -104,8 +110,6 @@ Public functions
    * organ    - ikind: index of the GyE organ wanted
    * gender   - ikind: index of the gender wanted
    * Results - rkind: standard deviation weighted dose value for an energy and particle
-
-
 - get_D_Organ_Mean ()
    * Results - rkind,alloc,dimen(:,:): mean organ dose array by energy and particle
 - get_D_Organ_Mean ( energy, particle )
@@ -139,9 +143,7 @@ Public functions
 - get_GyE_STD ()
 
 Public subroutines
-- Generate_Data ( CD, MD )
-   * CD - (Coeff_Data): The data for the Sato coefficients
-   * MD - (MCNP_Data): The MCNP flux data as read from mctal file
+- none
 
 Public data
 - none

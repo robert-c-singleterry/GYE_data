@@ -1,9 +1,11 @@
 Program test
 !
   Use kind_parameters_mod
+  Use command_line_argument_data_mod
   Use statistical_math_data_mod
   Use coeff_data_mod
   Use mcnp_data_mod
+!
   Use gye_data_mod
 !
   Implicit None
@@ -17,16 +19,17 @@ Program test
   Real(KIND=rkind), Allocatable, Dimension(:,:,:)   :: expt_mean, expt_std, ADO3M, ADO3S
   Real(KIND=rkind), Allocatable, Dimension(:,:,:,:) :: CD4M, CD4S, F4M, F4S, WF4M, WF4S, D4M, D4S, WD4M, WD4S, C4M, C4S
   Character(LEN=1024)                               :: DIR, FILE, cp
-  Logical                                           :: debug = .true.
+  Logical                                           :: Success, Error, debug = .true.
 !
-  Type ( Coeff_Data ) :: CD
-  Type ( MCNP_Data )  :: MD
-  Type ( GyE_Data )   :: GD
+  Type ( Command_Line_Argument_Data )               :: CLAD
+  Type ( Coeff_Data )                               :: CD
+  Type ( MCNP_Data )                                :: MD
+  Type ( GyE_Data )                                 :: GD
 !
-  Type ( Statistical_Math_Data_4 ) :: C
-  Type ( Statistical_Math_Data_3 ) :: T, Y
-  Type ( Statistical_Math_Data_2 ) :: B
-  Type ( Statistical_Math_Data_1 ) :: S, X
+  Type ( Statistical_Math_Data_4 )                  :: C
+  Type ( Statistical_Math_Data_3 )                  :: T, Y
+  Type ( Statistical_Math_Data_2 )                  :: B
+  Type ( Statistical_Math_Data_1 )                  :: S, X
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Allocate data
@@ -155,13 +158,13 @@ Program test
 ! Get coeff directory
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call GET_COMMAND_ARGUMENT ( 1, DIR )
+  Error = CLAD%Command_line_Argument ( 1, DIR )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Get MCTAL file name
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call GET_COMMAND_ARGUMENT ( 2, FILE )
+  Error = CLAD%Command_line_Argument ( 2, FILE )
   ind = index ( trim(FILE), '.m' )
   If ( ind .eq. 0 ) Then
      Write (*,*) 'No MCTAL file name given'
@@ -172,44 +175,6 @@ Program test
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'gcr' ) bc = 1_ikind
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'spe' ) bc = 2_ikind
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'r00' ) bc = 3_ikind
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Read MCTAL file (MeV,particles/cm^2)
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
-  B = MD%get_Flux(CD)
-  Call B%get_Mean ( B2M )
-  Call B%get_STD  ( B2S )
-!
-! Tests for Get_MCNP_Data and get_Flux
-!
-  If ( Any ( absolute ( MD%get_Flux_Mean(), B2M ) ) ) Error Stop "Get_MCNP_Data and get_Flux Mean failed"
-  If ( Any ( absolute ( MD%get_Flux_STD (), B2S ) ) ) Error Stop "Get_MCNP_Data and get_Flux STD failed"
-!
-  If ( debug ) Then
-     Open ( newunit=LU, file='MD_Flux_EP.dat', status='replace' )
-     Do particle = 1, MD%get_Number_Particles()
-        Write (LU,7)
-        Do energy = 1, MD%get_Number_Energies(particle)
-           Write (LU,8) MD%get_ZAID(particle), MD%get_Energy(energy,particle), &
-                               MD%get_Flux_Mean(energy,particle), B2M(energy,particle),                 MD%get_Flux_STD(energy,particle), B2S(energy,particle),  &
-                .not. absolute(MD%get_Flux_Mean(energy,particle), B2M(energy,particle)), .not. absolute(MD%get_Flux_STD(energy,particle), B2S(energy,particle))
-        End Do
-        S = MD%get_Flux_Reduce_Energy()
-        Call S%get_mean(particle,mr1)
-        Call S%get_std (particle,sr1)
-        X = B%Sum_Reduce_21(.true.,.false.)
-        Call X%get_mean(particle,mr2)
-        Call X%get_std (particle,sr2)
-        Write (LU,9) MD%get_ZAID(particle), 'Total',  mr1, sr1, mr2, sr2
-     End Do
-     Close ( unit=LU )
-  End If
-!           12345 12345678901234 12345678901234 12345678901234 12345678901234 12345678901234 1 1
-7 Format ( 'Part   Energy         Flux Mean     get_Flux Mean   Flux Std Dev   get_Flux STD  Compare' )
-8 Format ( i5, 1x, 1pe14.7, 1x,  1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7,       L1, 1x, L1 )
-9 Format ( i5, 1x, a14,     1x,  1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7                   )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Read Coeff Data (MeV,[pSv|pGy|pGy]*cm^2)
@@ -256,6 +221,44 @@ Program test
 3 Format ( a6, 1x, a20, 1x,          a4, 1x, a14,     1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7                   )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Read MCTAL file (MeV,particles/cm^2)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
+  B = MD%get_Flux(CD)
+  Call B%get_Mean ( B2M )
+  Call B%get_STD  ( B2S )
+!
+! Tests for Get_MCNP_Data and get_Flux
+!
+  If ( Any ( absolute ( MD%get_Flux_Mean(), B2M ) ) ) Error Stop "Get_MCNP_Data and get_Flux Mean failed"
+  If ( Any ( absolute ( MD%get_Flux_STD (), B2S ) ) ) Error Stop "Get_MCNP_Data and get_Flux STD failed"
+!
+  If ( debug ) Then
+     Open ( newunit=LU, file='MD_Flux_EP.dat', status='replace' )
+     Do particle = 1, MD%get_Number_Particles()
+        Write (LU,7)
+        Do energy = 1, MD%get_Number_Energies(particle)
+           Write (LU,8) MD%get_ZAID(particle), MD%get_Energy(energy,particle), &
+                               MD%get_Flux_Mean(energy,particle), B2M(energy,particle),                 MD%get_Flux_STD(energy,particle), B2S(energy,particle),  &
+                .not. absolute(MD%get_Flux_Mean(energy,particle), B2M(energy,particle)), .not. absolute(MD%get_Flux_STD(energy,particle), B2S(energy,particle))
+        End Do
+        S = MD%get_Flux_Reduce_Energy()
+        Call S%get_mean(particle,mr1)
+        Call S%get_std (particle,sr1)
+        X = B%Sum_Reduce_21(.true.,.false.)
+        Call X%get_mean(particle,mr2)
+        Call X%get_std (particle,sr2)
+        Write (LU,9) MD%get_ZAID(particle), 'Total',  mr1, sr1, mr2, sr2
+     End Do
+     Close ( unit=LU )
+  End If
+!           12345 12345678901234 12345678901234 12345678901234 12345678901234 12345678901234 1 1
+7 Format ( 'Part   Energy         Flux Mean     get_Flux Mean   Flux Std Dev   get_Flux STD  Compare' )
+8 Format ( i5, 1x, 1pe14.7, 1x,  1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7,       L1, 1x, L1 )
+9 Format ( i5, 1x, a14,     1x,  1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7, 1x,   1pe14.7                   )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Test dimensional values
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
@@ -273,7 +276,10 @@ Program test
 ! Generate GyE data (pGy)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call GD%Generate_Data ( CD, MD )
+  Success = GD%Generate_Data ( DIR, FILE, 0_ikind, debug )
+  If ( .not. Success ) Then
+     Error Stop "GD%Generate_Data failed"
+  End If
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Write out Flux, Weights, and Weighted Flux
