@@ -27,6 +27,7 @@ Module gye_data_mod
 !
      Private
 !
+     Integer(KIND=ikind)                            :: Number_Genders
      Integer(KIND=ikind), Allocatable, Dimension(:) :: G, EP, OG, POG, EPOG   ! 1, 2, 2, 3, 4
 !
      Type ( Statistical_Math_Data_2 )  :: Weight                           ! [energy,particle]
@@ -52,6 +53,7 @@ Module gye_data_mod
     Procedure, Private :: Organ_Dose,            Organ_Dose_zgt10
     Procedure, Private :: Gray_Equivalent
 !
+    Procedure, Public  :: get_Number_Genders
     Procedure, Public  :: get_Max_Organs
     Procedure, Public  :: get_Organ_Index
     Procedure, Public  :: get_BFO_Index
@@ -195,6 +197,16 @@ Module gye_data_mod
        Class ( GyE_Data ),  Intent(inout) :: GD
        Type ( Coeff_Data ), Intent(in)    :: CD
      End Subroutine Gray_Equivalent
+!
+!****************************************************************************************************
+! get the number of genders
+!****************************************************************************************************
+!
+     Module Function get_Number_Genders ( GD ) Result ( num )
+       Implicit None
+       Class ( GyE_Data ),  Intent(inout) :: GD
+       Integer(KIND=ikind)                :: num
+     End Function get_Number_Genders
 !
 !****************************************************************************************************
 ! get the number of organs
