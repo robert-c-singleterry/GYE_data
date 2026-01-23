@@ -30,6 +30,8 @@ Module gye_data_mod
      Integer(KIND=ikind)                            :: Number_Genders
      Integer(KIND=ikind), Allocatable, Dimension(:) :: G, EP, OG, POG, EPOG   ! 1, 2, 2, 3, 4
 !
+     Character(LEN=1024), Allocatable, Dimension(:) :: Gender_Names           ! G
+!
      Type ( Statistical_Math_Data_2 )  :: Weight                           ! [energy,particle]
      Type ( Statistical_Math_Data_2 )  :: Flux,       W_Flux               ! [energy,particle]
      Type ( Statistical_Math_Data_4 )  :: D,          W_D                  ! [energy,particle,organ,gender]
@@ -54,6 +56,7 @@ Module gye_data_mod
     Procedure, Private :: Gray_Equivalent
 !
     Procedure, Public  :: get_Number_Genders
+    Procedure, Public  :: get_Gender_Name
     Procedure, Public  :: get_Max_Organs
     Procedure, Public  :: get_Organ_Index
     Procedure, Public  :: get_BFO_Index
@@ -207,6 +210,13 @@ Module gye_data_mod
        Class ( GyE_Data ),  Intent(inout) :: GD
        Integer(KIND=ikind)                :: num
      End Function get_Number_Genders
+!
+     Module Function get_Gender_Name ( GD, pidx ) Result ( name )
+       Implicit None
+       Class ( GyE_Data ),  Intent(inout) :: GD
+       Integer(KIND=ikind), Intent(in)    :: pidx
+       Character(LEN=6)                   :: name
+     End Function get_Gender_Name
 !
 !****************************************************************************************************
 ! get the number of organs

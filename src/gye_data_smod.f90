@@ -93,12 +93,22 @@ Contains
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
    Module Procedure Create_Shapes
+!
+      Integer(KIND=ikind) :: gender
+!
       Allocate ( GD%G   (1), source=[                                                                              CD%get_Number_Genders()] )
       Allocate ( GD%EP  (2), source=[CD%get_MAX_Number_Energies(),CD%get_Number_Particles()                                               ] )
       Allocate ( GD%OG  (2), source=[                                                       CD%get_Number_Organs(),CD%get_Number_Genders()] )
       Allocate ( GD%POG (3), source=[                             CD%get_Number_Particles(),CD%get_Number_Organs(),CD%get_Number_Genders()] )
       Allocate ( GD%EPOG(4), source=[CD%get_MAX_Number_Energies(),CD%get_Number_Particles(),CD%get_Number_Organs(),CD%get_Number_Genders()] )
+!
       GD%Number_Genders = CD%get_Number_Genders()
+!
+      Allocate ( GD%Gender_Names(GD%get_Number_Genders()) )
+      Do gender = 1, GD%get_Number_Genders()
+         GD%Gender_Names(gender) = CD%get_Gender_Name(gender)
+      End Do
+!
    End Procedure Create_Shapes
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -365,6 +375,10 @@ P:     Do j = 1, MD%get_Number_Particles()
   Module Procedure get_Number_Genders
      num = GD%Number_Genders
   End Procedure get_Number_Genders
+!
+  Module Procedure get_Gender_Name
+     name = GD%Gender_Names(pidx)
+  End Procedure get_Gender_Name
 !
   Module Procedure get_Max_Organs
      num = Max_Organs

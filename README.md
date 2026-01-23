@@ -26,6 +26,9 @@ Public functions
    * Results   - logical: .true. if sucessful, .false. if not
 - get_Number_Genders ()
    * Results - ikind: The number of genders
+- get_Gender_Name ( pidx )
+   * pidx    - ikind: index of gender <1|2>
+   * Results - char(LEN=6): Male or Female
 - get_Max_Organs ()
    * Results - ikind: The maximum number of organs
 - get_GyE_Organ ( indx )
