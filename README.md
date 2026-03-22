@@ -116,51 +116,113 @@ Public functions
    * gender   - ikind: index of the gender wanted
    * Results - rkind: standard deviation weighted dose value for an energy and particle
 - get_D_Organ_Mean ()
-   * Results - rkind,alloc,dimen(:,:): mean organ dose array by energy and particle
-- get_D_Organ_Mean ( energy, particle )
-   * energy   - ikind: index of energy wanted
-   * particle - ikind: index of particle wanted
-   * Results  - rkind: mean organ dose value for an energy and particle
+   * Results - rkind,alloc,dimen(:,:): mean organ dose array by organ and gender
+- get_D_Organ_Mean ( organ, gender )
+   * organ    - ikind: index of the GyE organ wanted
+   * gender   - ikind: index of the gender wanted
+   * Results  - rkind: mean organ dose value for an organ and gender
 - get_D_Organ_STD ()
-   * Results - rkind,alloc,dimen(:,:): standard deviation organ dose array by energy and particle
-- get_D_Organ_STD ( energy, particle )
-   * energy   - ikind: index of energy wanted
+   * Results - rkind,alloc,dimen(:,:): standard deviation organ dose array by organ and gender
+- get_D_Organ_STD ( organ, gender )
+   * organ    - ikind: index of the GyE organ wanted
+   * gender   - ikind: index of the gender wanted
+   * Results  - rkind: standard deviation organ dose value for an organ and gender
+- get_W_D_Organ_Mean ()
+   * Results - rkind,alloc,dimen(:,:): all the mean weighted organ dose values
+- get_W_D_Organ_Mean ( organ, gender )
+   * organ   - ikind: index of the GyE organ wanted
+   * gender  - ikind: index of the gender wanted
+   * Results - rkind: the mean weighted organ dose value for that organ and gender
+- get_W_D_Organ_STD ()
+   * Results - rkind,alloc,dimen(:,:): all the standard deviation weighted organ dose values
+- get_W_D_Organ_STD ( organ, gender )
+   * organ   - ikind: index of the GyE organ wanted
+   * gender  - ikind: index of the gender wanted
+   * Results - rkind: the standard deviation weighted organ dose value for that organ and gender
+- get_D_Organ_allz_Mean ()
+   * Results - rkind,alloc,dimen(:,:,:): all the mean organ dose for all Z values
+- get_D_Organ_allz_Mean ( particle, organ, gender )
    * particle - ikind: index of particle wanted
-   * Results - rkind: standard deviation organ dose value for an energy and particle
-
-- get_W_D_Organ_Mean ()
-- get_W_D_Organ_Mean ()
-- get_W_D_Organ_STD ()
-- get_W_D_Organ_STD ()
-
-- get_D_Organ_allz_Mean ()
-- get_D_Organ_allz_Mean ()
+   * organ    - ikind: index of the GyE organ wanted
+   * gender   - ikind: index of the gender wanted
+   * Results  - rkind: the mean organ dose for all Z values for a particle, organ, and gender
 - get_D_Organ_allz_STD ()
-- get_D_Organ_allz_STD ()
-
+   * Results - rkind,alloc,dimen(:,:,:): all the standard deviation organ dose for all Z values
+- get_D_Organ_allz_STD ( particle, organ, gender )
+   * particle - ikind: index of particle wanted
+   * organ    - ikind: index of the GyE organ wanted
+   * gender   - ikind: index of the gender wanted
+   * Results  - rkind: the standard deviation organ dose for all Z values for a particle, organ, and gender
 - get_D_Organ_zgt10_Mean ()
-- get_D_Organ_zgt10_Mean ()
+   * Results - rkind,alloc,dimen(:): all the mean organ dose for Z>10 values
+- get_D_Organ_zgt10_Mean ( gender )
+   * gender  - ikind: index of the gender wanted
+   * Results - rkind: the mean organ dose for Z>10 values for a gender
 - get_D_Organ_zgt10_STD ()
-- get_D_Organ_zgt10_STD ()
-
+   * Results - rkind,alloc,dimen(:): all the standard deviation organ dose for Z>10 values
+- get_D_Organ_zgt10_STD ( gender )
+   * gender   - ikind: index of the gender wanted
+   * Results - rkind: the standard deviation organ dose for Z>10 values for a gender
 - get_GyE_Mean ()
-- get_GyE_Mean ()
+   * Results - rkind,alloc,dimen(:,:): all the mean GYE values
+- get_GyE_Mean ( organ, gender )
+   * organ   - ikind: index of the GyE organ wanted
+   * gender  - ikind: index of the gender wanted
+   * Results - rkind: the mean GYE value for the organ and gender
 - get_GyE_STD ()
-- get_GyE_STD ()
+   * Results - rkind,alloc,dimen(:,:): all the standard deviation GYE values
+- get_GyE_STD ( organ, gender )
+   * organ   - ikind: index of the GyE organ wanted
+   * gender   - ikind: index of the gender wanted
+   * Results - rkind: the standard deviation GYE value for the organ and gender
 
 Public subroutines
+
 - none
 
 Public data
+
 - none
 
 # Use
 
 ```fortran
+Use kind_parameters_mod
+Use gye_data_mod
+!
+Integer(KIND=ikind) :: Tally_Number, organ, gender
+Character(LEN=1024) :: DIR, FILE
+Logical             :: Success, debug = .true.
+Type ( GYE_Data )   :: GD
+!
+! Get the base tally number to get data from ( 0 means tally numbers < 1000, 1000 means tally numbers between 1000 and 2000, etc )
+! Get the directory name of where the spreadsheets (csv) for each isotope is (Sato data)
+! Get MCNP mctal file name ( FILE )
+!
+Success = GD%Generate_Data ( DIR, FILE, Tally_Num, debug )
+!
+If ( Success ) Then
+   Do gender = 1, GD%get_Number_Genders()
+      Do organ = 1, GD%get_Max_Organs()
+      	 Write (*,*) GD%get_Gender_Name(gender), GD%get_GyE_Organ(organ), GD%get_E_Mean(organ,gender), GD%get_E_STD(organ,gender)
+      End Do
+   End Do
+Else
+   Write (*,*) 'An error occured in generating the Grey Equivalent Dose Data'
+End If
 ```
 
 # Called Objects
 
+- kind_parameters_mod
+- coeff_data_mod
+- mcnp_data_mod
+- statistical_data_mod
+
 # Testing
 
+- Two GCR and one SPE data sets are used for testing.  Intermediate output files are created for specific values.  No other testing is used.
+
 # Left to do
+
+1. add more Sato organs to the effective.dat organs - currently a 1 to 1 organ match which is not accurate!
