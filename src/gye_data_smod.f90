@@ -22,8 +22,8 @@ Contains
 !
 ! Get the Coefficient and MCNP data
 !
-     Call CD%Get_Coeff_Data ( DIR, debug )
-     Call MD%Get_MCNP_Data ( FILE, CD, Tally_Num, debug )
+     Call CD%Get_Coeff_Data ( DIR,             debug )
+     Call MD%Get_MCNP_Data  ( FILE, Tally_Num, debug )
 !
 ! Energies check
 !

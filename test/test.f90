@@ -224,8 +224,8 @@ Program test
 ! Read MCTAL file (MeV,particles/cm^2)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
-  B = MD%get_Flux(CD)
+  Call MD%Get_MCNP_Data ( FILE, 0_ikind, debug )
+  B = MD%get_Flux (     )
   Call B%get_Mean ( B2M )
   Call B%get_STD  ( B2S )
 !
